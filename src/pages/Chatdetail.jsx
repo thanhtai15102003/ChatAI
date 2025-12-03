@@ -6,11 +6,12 @@ import IconStar from "../assets/star.png"
 import { useParams } from "react-router-dom"
 import Gemini from "../gemini"
 import { useDispatch, useSelector } from "react-redux"
-import { addMessage } from "../store/chatSlice"
+import { addMessage, setNameChat } from "../store/chatSlice"
 
 const Chatdetail = () => {
   const [menuToggle, setMenuToggle] = useState(true)
   const [dataDetail, setDataDetail] = useState([])
+  const [messageDetail, setMessageDetail] = useState([])
   const [inputChat, setInputChat] = useState("")
   const {id} = useParams()
   const {data} = useSelector((state) => state.chat)
@@ -20,14 +21,21 @@ const Chatdetail = () => {
     if(data.length > 0) {
       const chat = data.find(chat => chat.id === id)
       if(chat) {
-        setDataDetail(chat.messages)
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setDataDetail(chat)
+        setMessageDetail(chat.messages)
       }
     }
   },[data, id])
 
   const handleChatDetail = async () => {
       if(id) {
-        const chatText = await Gemini(inputChat)
+        const chatText = await Gemini(inputChat, messageDetail)
+        if(dataDetail.title === 'Chat') {
+          const promptName = `Đây là một cuộc trò chuyện giữa người dùng và AI. Hãy tạo một tiêu đề ngắn gọn, súc tích và phù hợp nhất cho cuộc trò chuyện này dựa trên nội dung sau: "${inputChat}"  chỉ trả về tiêu đề không kèm mô tả`
+          const newTitle = await Gemini(promptName)
+          dispathch(setNameChat({newTitle, chatId: id}))
+        }
         if(chatText) {
           const dataMessage = {
             idChat: id,
@@ -52,15 +60,15 @@ const Chatdetail = () => {
       </div>
 
       {menuToggle && (
-        <div className="absolute h-full top-0 left-0">
+        <div className="absolute h-full top-0 left-0 xl:hidden">
           <SideBar onToggle={() => setMenuToggle(!menuToggle)} />
         </div>
       )}
       <div className="max-w-[90%] w-full mx-auto mt-20 space-y-10">
         {id ? (
           <div className="flex flex-col space-y-4 p-4 h-[400px] overflow-x-hidden overflow-y-auto">
-            {Array.isArray(dataDetail) &&
-              dataDetail.map((item) => (
+            {Array.isArray(messageDetail) &&
+              messageDetail.map((item) => (
                 <div className="flex space-y-6 flex-col" key={item.id}>
                   <div className="flex space-x-6 items-baseline">
                     {item.isBot ? (

@@ -1,15 +1,18 @@
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import IconPlus from "../assets/plusIcon.png"
 import IconChat from "../assets/chat.png"
 import IconTrash from "../assets/remove.png"
 import IconMenu from "../assets/menu.png"
 import PropTypes from 'prop-types';
-import { useDispatch, useSelector } from "react-redux";
 import { addChat, removeChat } from "../store/chatSlice";
 import { Link } from "react-router-dom";
+
 
 const SideBar = ({onToggle}) => {
   const dispathch = useDispatch()
   const {data} = useSelector((state) => state.chat)
+  const navigate = useNavigate()
 
   const handleNewChat = () => {
     dispathch(addChat())
@@ -17,6 +20,7 @@ const SideBar = ({onToggle}) => {
 
   const handeleRemoveChat = (id) => {
     dispathch(removeChat(id))
+    navigate('/')
   }
 
   return (
@@ -38,7 +42,7 @@ const SideBar = ({onToggle}) => {
                             <img src={IconChat} alt="chat" className="w-8 h-8"/>
                             <p>{chat.title}</p>
                         </div>
-                        <button onClick={() => handeleRemoveChat(chat.id)}>
+                        <button onClick={(e) => {e.preventDefault(); handeleRemoveChat(chat.id)}}>
                           <img src={IconTrash} alt="chat" className="w-6 h-6"/>
                         </button>
                       </Link>
